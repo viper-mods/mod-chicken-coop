@@ -1,0 +1,25 @@
+[package]
+name = "viper-chicken-coop"
+description = "Cozy Leonida homestead chicken farming for GTA VI: place a persistent chicken coop anywhere (or at scenic Leonida presets), raise up to 16 living Leghorn & Cubalaya hens, roosters, ducks, geese, and wild turkeys, feed & water your flock, collect fresh eggs into 12-egg cartons & prized Golden Eggs, hatch new chicks, and sell at fluctuating Farmers Market rates."
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+name = "viper_chicken_coop"
+crate-type = ["cdylib"]
+
+[dependencies]
+viper = { git = "https://github.com/viper-community/viper", rev = "ccc29904d46075e29bb124cf489ebd71b4f67c0e" }
+viper-rt = { git = "https://github.com/viper-community/viper", rev = "ccc29904d46075e29bb124cf489ebd71b4f67c0e" }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+strip = true

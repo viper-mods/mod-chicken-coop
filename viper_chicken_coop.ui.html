@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Leonida Chicken Coop Settings</title>
+<style>
+  :root {
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hi: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hi: rgba(255, 255, 255, 0.18);
+    --text: #f4f6fb;
+    --text-dim: #9aa4bf;
+    --text-muted: #687391;
+    --pink: #ff5e7e;
+    --amber: #f5b841;
+    --cyan: #22d3ee;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    color: var(--text);
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 2px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 14px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+  .field label .val {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .bind-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  input[type="text"] {
+    width: 100%;
+    background: rgba(10, 12, 19, 0.85);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="text"]:focus { border-color: var(--amber); }
+  input[type="text"].recording {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 2px rgba(255, 94, 126, 0.25);
+    color: var(--amber);
+  }
+  .bind-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border-hi);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .bind-btn:hover { background: rgba(255, 255, 255, 0.15); }
+  .bind-btn.recording {
+    border-color: var(--pink);
+    background: rgba(255, 94, 126, 0.22);
+    color: #fff;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--amber);
+    cursor: pointer;
+    height: 6px;
+  }
+  .hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .toggle-list { display: flex; flex-direction: column; gap: 11px; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .toggle-copy strong { display: block; font-size: 13px; font-weight: 600; }
+  .toggle-copy span { font-size: 11.5px; color: var(--text-dim); }
+  .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .track {
+    width: 40px; height: 22px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--border-hi);
+    position: relative;
+    transition: background 0.18s ease;
+  }
+  .thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s ease;
+  }
+  .switch input:checked + .track {
+    background: linear-gradient(135deg, var(--amber), var(--pink));
+    border-color: transparent;
+  }
+  .switch input:checked + .track .thumb { transform: translateX(18px); }
+  .preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(10, 12, 19, 0.65);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(245, 184, 65, 0.16);
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .status { font-size: 11.5px; color: var(--text-muted); }
+  .status.ok { color: var(--green); }
+  .status code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .btns { display: flex; gap: 8px; }
+  .btn {
+    border: 1px solid var(--border-hi);
+    background: var(--surface-hi);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .btn.primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--amber), var(--pink));
+    color: #fff;
+  }
+  .btn.primary:hover { filter: brightness(1.08); }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="card">
+    <div class="section-title">Farm Pace &amp; Yard Layout</div>
+    <div class="grid">
+      <div class="field">
+        <label for="egg_speed">
+          <span>Egg Production Rate</span>
+          <span class="val" id="val_egg_speed">1.00x</span>
+        </label>
+        <input type="range" id="egg_speed" min="0.25" max="10.0" step="0.25" value="1.0" />
+      </div>
+      <div class="field">
+        <label for="coop_radius">
+          <span>Coop Yard Tether Radius</span>
+          <span class="val" id="val_coop_radius">14 m</span>
+        </label>
+        <input type="range" id="coop_radius" min="6" max="30" step="2" value="14" />
+      </div>
+    </div>
+    <div class="hint">
+      Higher egg rate speeds up hen laying cycles and chick incubation. Coop progress auto-saves to <code>mods/viper-chicken-coop/farm.toml</code>.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Flock Care &amp; Homestead Options</div>
+    <div class="toggle-list">
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Protect Flock (Invincible Birds)</strong>
+          <span>Keep all coop chickens, ducks, geese &amp; turkeys immune to damage and ragdolling.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="protect_flock" checked /><span class="track"><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Sandbox / Free Mode</strong>
+          <span>Make all 9 poultry shop breeds and feed/water refills free for instant cozy building.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="sandbox_mode" /><span class="track"><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Auto-Stock Starter Flock</strong>
+          <span>Automatically include 2 Leghorn Hens, 1 Cubalaya Hen &amp; 1 Leghorn Rooster on a new coop.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="starter_flock" checked /><span class="track"><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Bird Chatter Bubbles</strong>
+          <span>Show adorable speech bubbles above your flock when fed, petted, or welcoming you home.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="bird_chatter" checked /><span class="track"><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Hay Bale Yard Props</strong>
+          <span>Spawn decorative hay bales around your coop whenever the prop model is loaded in memory.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="spawn_props" checked /><span class="track"><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>HUD Status Toasts</strong>
+          <span>Display brief on-screen notifications for egg collection, carton sales, and chick hatches.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="hud_toasts" checked /><span class="track"><span class="thumb"></span></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Hotkeys (Click Bind to Record)</div>
+    <div class="grid">
+      <div class="field">
+        <label for="key_menu">Mod Menu Hotkey (or Auto F5–F12)</label>
+        <div class="bind-row">
+          <input type="text" id="key_menu" value="Auto" placeholder="Auto (Launcher assigns F5–F12)" />
+          <button type="button" class="bind-btn" data-target="key_menu">Bind</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="key_coop_care">Near-Coop Care Key (Pad: D-Pad Right)</label>
+        <div class="bind-row">
+          <input type="text" id="key_coop_care" value="E" placeholder="E" />
+          <button type="button" class="bind-btn" data-target="key_coop_care">Bind</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="key_quick_care">Quick Feed &amp; Collect (Optional)</label>
+        <div class="bind-row">
+          <input type="text" id="key_quick_care" value="None" placeholder="None" />
+          <button type="button" class="bind-btn" data-target="key_quick_care">Bind</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="key_quick_sell">Quick Sell Eggs (Optional)</label>
+        <div class="bind-row">
+          <input type="text" id="key_quick_sell" value="None" placeholder="None" />
+          <button type="button" class="bind-btn" data-target="key_quick_sell">Bind</button>
+        </div>
+      </div>
+    </div>
+    <div class="hint">
+      Click <strong>Bind</strong> and press any key or chord (e.g. <code>F8</code>, <code>Ctrl+Shift+C</code>). Press <code>Esc</code> to cancel, or type <code>None</code> / <code>Auto</code>.
+    </div>
+  </div>
+
+  <div class="preview">
+    <span id="previewText">1.00x Eggs · 14 m Yard · Protected ON · Starter Flock ON</span>
+    <span id="previewBadge" class="pill">Menu: Auto · Care: E</span>
+  </div>
+
+  <div class="actions">
+    <div id="status" class="status">Saved to <code>mods/viper_chicken_coop.toml</code></div>
+    <div class="btns">
+      <button type="button" class="btn" id="resetBtn">Defaults</button>
+      <button type="button" class="btn primary" id="saveBtn">Apply Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let recordingTargetId = null;
+
+  // Exact canonical VIper key names supported by `viper-rt/src/keys.rs`.
+  const CODE_TO_VIPER = {
+    Backspace: "Backspace",
+    Tab: "Tab",
+    Enter: "Enter",
+    NumpadEnter: "Enter",
+    Pause: "Pause",
+    CapsLock: "CapsLock",
+    Space: "Space",
+    PageUp: "PageUp",
+    PageDown: "PageDown",
+    End: "End",
+    Home: "Home",
+    ArrowLeft: "Left",
+    ArrowUp: "Up",
+    ArrowRight: "Right",
+    ArrowDown: "Down",
+    Insert: "Insert",
+    Delete: "Delete",
+    Comma: "Comma",
+    Minus: "Minus",
+    Period: "Period",
+    NumpadMultiply: "NumpadMultiply",
+    NumpadAdd: "NumpadAdd",
+    NumpadSubtract: "NumpadSubtract",
+    NumpadDecimal: "NumpadDecimal",
+    NumpadDivide: "NumpadDivide",
+  };
+  for (let i = 0; i <= 9; i++) {
+    CODE_TO_VIPER[`Digit${i}`] = String(i);
+    CODE_TO_VIPER[`Numpad${i}`] = `Numpad${i}`;
+  }
+  for (let i = 65; i <= 90; i++) {
+    const ch = String.fromCharCode(i);
+    CODE_TO_VIPER[`Key${ch}`] = ch;
+  }
+  for (let i = 1; i <= 12; i++) {
+    CODE_TO_VIPER[`F${i}`] = `F${i}`;
+  }
+
+  const TOKEN_ALIASES = {
+    "*": "NumpadMultiply",
+    "num*": "NumpadMultiply",
+    "numpad*": "NumpadMultiply",
+    "multiply": "NumpadMultiply",
+    "numpadstar": "NumpadMultiply",
+    "numpadmultiply": "NumpadMultiply",
+    "+": "NumpadAdd",
+    "num+": "NumpadAdd",
+    "numpad+": "NumpadAdd",
+    "add": "NumpadAdd",
+    "numpadplus": "NumpadAdd",
+    "numpadadd": "NumpadAdd",
+    "num-": "NumpadSubtract",
+    "numpad-": "NumpadSubtract",
+    "subtract": "NumpadSubtract",
+    "numpadminus": "NumpadSubtract",
+    "numpadsubtract": "NumpadSubtract",
+    "num.": "NumpadDecimal",
+    "numpad.": "NumpadDecimal",
+    "decimal": "NumpadDecimal",
+    "numpaddot": "NumpadDecimal",
+    "numpaddecimal": "NumpadDecimal",
+    "/": "NumpadDivide",
+    "num/": "NumpadDivide",
+    "numpad/": "NumpadDivide",
+    "divide": "NumpadDivide",
+    "numpadslash": "NumpadDivide",
+    "numpaddivide": "NumpadDivide",
+    ",": "Comma",
+    "comma": "Comma",
+    "-": "Minus",
+    "minus": "Minus",
+    ".": "Period",
+    "period": "Period",
+    "esc": "Escape",
+    "escape": "Escape",
+    "del": "Delete",
+    "delete": "Delete",
+    "ins": "Insert",
+    "insert": "Insert",
+    "pgup": "PageUp",
+    "pageup": "PageUp",
+    "pgdn": "PageDown",
+    "pagedown": "PageDown",
+    "return": "Enter",
+    "enter": "Enter",
+    "control": "Ctrl",
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "pause": "Pause",
+    "capslock": "CapsLock",
+    "home": "Home",
+    "end": "End",
+    "left": "Left",
+    "up": "Up",
+    "right": "Right",
+    "down": "Down",
+  };
+  for (let i = 0; i <= 9; i++) {
+    TOKEN_ALIASES[`num${i}`] = `Numpad${i}`;
+    TOKEN_ALIASES[`numpad${i}`] = `Numpad${i}`;
+    TOKEN_ALIASES[String(i)] = String(i);
+  }
+  for (let i = 65; i <= 90; i++) {
+    const ch = String.fromCharCode(i);
+    TOKEN_ALIASES[ch.toLowerCase()] = ch;
+  }
+  for (let i = 1; i <= 12; i++) {
+    TOKEN_ALIASES[`f${i}`] = `F${i}`;
+  }
+
+  function normalizeViperBinding(raw, fallback) {
+    const s = String(raw || "").trim();
+    const lowAll = s.toLowerCase();
+    if (!s || lowAll === "auto") {
+      return fallback;
+    }
+    if (lowAll === "none" || lowAll === "off") {
+      return fallback === "Auto" ? "Auto" : "None";
+    }
+    if (s === "+") return "NumpadAdd";
+    const parts = s.split("+").map((p) => p.trim()).filter(Boolean);
+    if (!parts.length) return fallback;
+    const mods = [];
+    let mainKey = null;
+    for (const part of parts) {
+      const low = part.toLowerCase().replace(/[\s_]+/g, "");
+      const mapped = TOKEN_ALIASES[low];
+      if (!mapped) return s;
+      if (mapped === "Ctrl" || mapped === "Shift" || mapped === "Alt") {
+        if (!mods.includes(mapped)) mods.push(mapped);
+      } else {
+        mainKey = mapped;
+      }
+    }
+    if (!mainKey) return fallback;
+    const orderedMods = ["Ctrl", "Shift", "Alt"].filter((m) => mods.includes(m));
+    return [...orderedMods, mainKey].join("+");
+  }
+
+  function stopRecording(restorePrev) {
+    if (!recordingTargetId) return;
+    const input = $(recordingTargetId);
+    const btn = document.querySelector(`.bind-btn[data-target="${recordingTargetId}"]`);
+    if (input) {
+      input.classList.remove("recording");
+      if (restorePrev && input.dataset.prevVal !== undefined) {
+        input.value = input.dataset.prevVal;
+      }
+      delete input.dataset.prevVal;
+    }
+    if (btn) {
+      btn.classList.remove("recording");
+      btn.textContent = "Bind";
+    }
+    recordingTargetId = null;
+    updateReadouts();
+  }
+
+  function startRecording(targetId) {
+    if (recordingTargetId === targetId) {
+      stopRecording(true);
+      return;
+    }
+    stopRecording(true);
+    recordingTargetId = targetId;
+    const input = $(targetId);
+    const btn = document.querySelector(`.bind-btn[data-target="${targetId}"]`);
+    if (input) {
+      input.dataset.prevVal = input.value;
+      input.value = "Press key...";
+      input.classList.add("recording");
+      input.blur();
+    }
+    if (btn) {
+      btn.classList.add("recording");
+      btn.textContent = "Cancel";
+    }
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (!recordingTargetId) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (e.code === "Escape") {
+      stopRecording(true);
+      return;
+    }
+    if (["ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight"].includes(e.code)) {
+      return;
+    }
+    const keyName = CODE_TO_VIPER[e.code] || TOKEN_ALIASES[String(e.key || "").toLowerCase()];
+    if (!keyName) {
+      const st = $("status");
+      st.textContent = `Unsupported key (${e.code}). Try F1–F12, A–Z, 0–9, or Numpad keys.`;
+      st.className = "status";
+      return;
+    }
+    const parts = [];
+    if (e.ctrlKey) parts.push("Ctrl");
+    if (e.shiftKey) parts.push("Shift");
+    if (e.altKey) parts.push("Alt");
+    parts.push(keyName);
+
+    const input = $(recordingTargetId);
+    if (input) {
+      delete input.dataset.prevVal;
+      input.value = parts.join("+");
+    }
+    stopRecording(false);
+  }, true);
+
+  document.querySelectorAll(".bind-btn").forEach((btn) => {
+    btn.addEventListener("click", () => startRecording(btn.dataset.target));
+  });
+
+  function boolOr(val, fallback) {
+    if (val === undefined || val === null) return fallback;
+    if (typeof val === "boolean") return val;
+    const s = String(val).trim().toLowerCase();
+    if (["true", "1", "on", "yes"].includes(s)) return true;
+    if (["false", "0", "off", "no"].includes(s)) return false;
+    return fallback;
+  }
+
+  function numOr(val, fallback, min, max) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function updateReadouts() {
+    const speed = Number($("egg_speed").value);
+    const radius = Number($("coop_radius").value);
+    $("val_egg_speed").textContent = `${speed.toFixed(2)}x`;
+    $("val_coop_radius").textContent = `${Math.round(radius)} m`;
+
+    const prot = $("protect_flock").checked ? "Protected ON" : "Protected OFF";
+    const sbx = $("sandbox_mode").checked ? " · Sandbox FREE" : "";
+    const starter = $("starter_flock").checked ? " · Starter Flock" : "";
+    $("previewText").textContent = `${speed.toFixed(2)}x Eggs · ${Math.round(radius)} m Yard · ${prot}${sbx}${starter}`;
+
+    const menuK = normalizeViperBinding($("key_menu").value, "Auto");
+    const careK = normalizeViperBinding($("key_coop_care").value, "E");
+    $("previewBadge").textContent = `Menu: ${menuK} · Care: ${careK}`;
+  }
+
+  function applyState(parsed) {
+    stopRecording(true);
+    const keys = (parsed && parsed.keys) || {};
+    const mod = (parsed && parsed.mod) || {};
+
+    $("key_menu").value = keys.menu ? normalizeViperBinding(keys.menu, "Auto") : "Auto";
+    $("key_coop_care").value = normalizeViperBinding(keys.coop_care, "E");
+    $("key_quick_care").value = normalizeViperBinding(keys.quick_care, "None");
+    $("key_quick_sell").value = normalizeViperBinding(keys.quick_sell, "None");
+
+    $("egg_speed").value = numOr(mod.egg_speed, 1.0, 0.25, 10.0);
+    $("coop_radius").value = numOr(mod.coop_radius, 14, 6, 30);
+
+    $("protect_flock").checked = boolOr(mod.protect_flock, true);
+    $("sandbox_mode").checked = boolOr(mod.sandbox_mode, false);
+    $("starter_flock").checked = boolOr(mod.starter_flock, true);
+    $("bird_chatter").checked = boolOr(mod.bird_chatter, true);
+    $("spawn_props").checked = boolOr(mod.spawn_props, true);
+    $("hud_toasts").checked = boolOr(mod.hud_toasts, true);
+
+    updateReadouts();
+  }
+
+  function collectParsed() {
+    stopRecording(true);
+    const menuKey = normalizeViperBinding($("key_menu").value, "Auto");
+    const careKey = normalizeViperBinding($("key_coop_care").value, "E");
+    const qCareKey = normalizeViperBinding($("key_quick_care").value, "None");
+    const qSellKey = normalizeViperBinding($("key_quick_sell").value, "None");
+
+    $("key_menu").value = menuKey;
+    $("key_coop_care").value = careKey;
+    $("key_quick_care").value = qCareKey;
+    $("key_quick_sell").value = qSellKey;
+
+    const keys = {
+      coop_care: careKey,
+      quick_care: qCareKey,
+      quick_sell: qSellKey,
+    };
+    if (menuKey && menuKey !== "Auto") {
+      keys.menu = menuKey;
+    }
+
+    return {
+      keys,
+      mod: {
+        egg_speed: Number($("egg_speed").value),
+        coop_radius: Math.round(Number($("coop_radius").value)),
+        protect_flock: $("protect_flock").checked,
+        sandbox_mode: $("sandbox_mode").checked,
+        starter_flock: $("starter_flock").checked,
+        bird_chatter: $("bird_chatter").checked,
+        spawn_props: $("spawn_props").checked,
+        hud_toasts: $("hud_toasts").checked,
+      },
+    };
+  }
+
+  [
+    ["key_menu", "Auto"],
+    ["key_coop_care", "E"],
+    ["key_quick_care", "None"],
+    ["key_quick_sell", "None"],
+  ].forEach(([id, fb]) => {
+    $(id).addEventListener("blur", () => {
+      if (recordingTargetId === id) return;
+      $(id).value = normalizeViperBinding($(id).value, fb);
+      updateReadouts();
+    });
+  });
+
+  [
+    "key_menu", "key_coop_care", "key_quick_care", "key_quick_sell",
+    "egg_speed", "coop_radius",
+    "protect_flock", "sandbox_mode", "starter_flock", "bird_chatter", "spawn_props", "hud_toasts",
+  ].forEach((id) => {
+    $(id).addEventListener("input", updateReadouts);
+    $(id).addEventListener("change", updateReadouts);
+  });
+
+  $("saveBtn").addEventListener("click", () => {
+    if (window.viperMod && window.viperMod.saveParsed) {
+      window.viperMod.saveParsed(collectParsed());
+    }
+    const st = $("status");
+    st.textContent = "Settings applied!";
+    st.className = "status ok";
+    setTimeout(() => {
+      st.innerHTML = "Saved to <code>mods/viper_chicken_coop.toml</code>";
+      st.className = "status";
+    }, 2200);
+  });
+
+  $("resetBtn").addEventListener("click", () => {
+    applyState({
+      keys: {
+        coop_care: "E",
+        quick_care: "None",
+        quick_sell: "None",
+      },
+      mod: {
+        egg_speed: 1.0,
+        coop_radius: 14,
+        protect_flock: true,
+        sandbox_mode: false,
+        starter_flock: true,
+        bird_chatter: true,
+        spawn_props: true,
+        hud_toasts: true,
+      },
+    });
+  });
+
+  updateReadouts();
+  if (window.viperMod && window.viperMod.onConfig) {
+    window.viperMod.onConfig((_raw, parsed) => applyState(parsed));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# What the VIper marketplace needs to know about this mod. The version is the one in Cargo.toml.
+id = "chicken-coop"
+dll = "viper_chicken_coop.dll"
+ui = "viper_chicken_coop.ui.html"
+name = "Leonida Chicken Coop"
+description = "Cozy backyard chicken farming in GTA VI! Place your persistent chicken coop anywhere in Leonida (or pick a scenic preset like Keys Homestead Yard, Leonida Country Farm, Grassrivers Clearing, or Lake View Pasture), complete with map blips and optional hay-bale yard markers. Raise up to 16 living GTA VI birds—Leghorn & Cubalaya hens and roosters plus bonus Pekin Ducks, Mottled Ducks, Canada Geese, and Florida Wild Turkeys—with soft coop-yard tethering, flock invincibility, and adorable speech bubbles. Feed & water nearby with E / D-Pad Right, gather fresh eggs into 12-egg cartons and rare Golden Eggs, hatch newly named chicks when you have a rooster, and sell your harvest for cash at dynamic Farmers Market bonus rates. Zero game hooks, persistent farm.toml saving, full in-game Mod Menu, and custom VIper Launcher settings UI."
+license = "GPL-3.0-or-later"
+abi = 2
